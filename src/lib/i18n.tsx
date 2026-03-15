@@ -1,0 +1,176 @@
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+
+type Language = 'en' | 'te';
+
+const translations = {
+  en: {
+    storeName: "Mayuri Communications & Generals",
+    tagline: "Your Trusted Mobile Store",
+    home: "Home",
+    products: "Products",
+    repairs: "Repairs",
+    sellPhone: "Sell Phone",
+    about: "About",
+    contact: "Contact",
+    featuredPhones: "Featured Smartphones",
+    specialOffers: "Special Offers",
+    ourServices: "Our Services",
+    ourBranches: "Our Branches",
+    viewAll: "View All",
+    callNow: "Call Now",
+    whatsapp: "WhatsApp",
+    contactToBuy: "Contact to Buy",
+    inStock: "In Stock",
+    outOfStock: "Out of Stock",
+    filterByBrand: "Brand",
+    filterByPrice: "Price",
+    filterByRam: "RAM",
+    filterByStorage: "Storage",
+    allBrands: "All Brands",
+    repairServices: "Repair Services",
+    repairDesc: "Expert mobile repair services with genuine parts and warranty.",
+    submitRequest: "Submit Request",
+    customerName: "Customer Name",
+    phoneNumber: "Phone Number",
+    deviceBrand: "Device Brand",
+    deviceModel: "Device Model",
+    problemType: "Problem Type",
+    problemDesc: "Problem Description",
+    uploadImage: "Upload Image",
+    preferredBranch: "Preferred Branch",
+    sellYourPhone: "Sell Your Old Phone",
+    sellDesc: "Get the best price for your used phone.",
+    phoneBrand: "Phone Brand",
+    model: "Model",
+    phoneCondition: "Phone Condition",
+    good: "Good",
+    average: "Average",
+    damaged: "Damaged",
+    expectedPrice: "Expected Price (₹)",
+    uploadPhotos: "Upload Photos",
+    submit: "Submit",
+    aboutUs: "About Us",
+    aboutDesc: "Mayuri Communications & Generals has been serving the community with trust, quality, and unmatched service. We offer the latest smartphones from all major brands, mobile accessories, expert repair services, and fair deals on used phones. With three convenient branches, we are always close to you.",
+    getDirections: "Get Directions",
+    screenReplacement: "Screen Replacement",
+    batteryReplacement: "Battery Replacement",
+    chargingProblem: "Charging Problem",
+    speakerMicIssue: "Speaker/Microphone Issue",
+    softwareProblem: "Software Problem",
+    waterDamage: "Water Damage",
+    otherIssue: "Other Issue",
+    newSmartphones: "New Smartphones",
+    usedPhones: "Used/Refurbished Phones",
+    mobileAccessories: "Mobile Accessories",
+    mobileRepair: "Mobile Repair Services",
+    buyOldPhones: "We Buy Old Phones",
+    heroSubtitle: "Explore the latest smartphones, accessories, and expert repair services across our three branches.",
+    exploreProducts: "Explore Products",
+    contactUs: "Contact Us",
+    peddapuram: "Peddapuram",
+    divili: "Divili",
+    prathipadu: "Prathipadu",
+    mainRoad: "Main Road",
+    off: "off",
+    limitedOffer: "Limited Time Offer",
+    name: "Name",
+  },
+  te: {
+    storeName: "మయూరి కమ్యూనికేషన్స్ & జనరల్స్",
+    tagline: "మీ నమ్మకమైన మొబైల్ స్టోర్",
+    home: "హోమ్",
+    products: "ఉత్పత్తులు",
+    repairs: "మరమ్మతులు",
+    sellPhone: "ఫోన్ అమ్మండి",
+    about: "మా గురించి",
+    contact: "సంప్రదించండి",
+    featuredPhones: "ప్రత్యేక స్మార్ట్‌ఫోన్‌లు",
+    specialOffers: "ప్రత్యేక ఆఫర్లు",
+    ourServices: "మా సేవలు",
+    ourBranches: "మా శాఖలు",
+    viewAll: "అన్నీ చూడండి",
+    callNow: "ఇప్పుడు కాల్ చేయండి",
+    whatsapp: "వాట్సాప్",
+    contactToBuy: "కొనడానికి సంప్రదించండి",
+    inStock: "అందుబాటులో ఉంది",
+    outOfStock: "అందుబాటులో లేదు",
+    filterByBrand: "బ్రాండ్",
+    filterByPrice: "ధర",
+    filterByRam: "RAM",
+    filterByStorage: "స్టోరేజ్",
+    allBrands: "అన్ని బ్రాండ్‌లు",
+    repairServices: "మరమ్మతు సేవలు",
+    repairDesc: "నిజమైన విడిభాగాలు మరియు వారంటీతో నిపుణ మొబైల్ మరమ్మతు సేవలు.",
+    submitRequest: "అభ్యర్థన సమర్పించండి",
+    customerName: "కస్టమర్ పేరు",
+    phoneNumber: "ఫోన్ నంబర్",
+    deviceBrand: "డివైస్ బ్రాండ్",
+    deviceModel: "డివైస్ మోడల్",
+    problemType: "సమస్య రకం",
+    problemDesc: "సమస్య వివరణ",
+    uploadImage: "చిత్రం అప్‌లోడ్ చేయండి",
+    preferredBranch: "ఇష్టమైన శాఖ",
+    sellYourPhone: "మీ పాత ఫోన్ అమ్మండి",
+    sellDesc: "మీ వాడిన ఫోన్‌కు ఉత్తమ ధరను పొందండి.",
+    phoneBrand: "ఫోన్ బ్రాండ్",
+    model: "మోడల్",
+    phoneCondition: "ఫోన్ స్థితి",
+    good: "మంచి",
+    average: "సగటు",
+    damaged: "దెబ్బతిన్న",
+    expectedPrice: "ఆశించిన ధర (₹)",
+    uploadPhotos: "ఫోటోలు అప్‌లోడ్ చేయండి",
+    submit: "సమర్పించండి",
+    aboutUs: "మా గురించి",
+    aboutDesc: "మయూరి కమ్యూనికేషన్స్ & జనరల్స్ నమ్మకం, నాణ్యత మరియు అత్యుత్తమ సేవతో సమాజానికి సేవ చేస్తోంది. మేము అన్ని ప్రముఖ బ్రాండ్ల నుండి తాజా స్మార్ట్‌ఫోన్‌లు, మొబైల్ యాక్సెసరీలు, నిపుణ మరమ్మతు సేవలు మరియు వాడిన ఫోన్‌లపై న్యాయమైన ఒప్పందాలను అందిస్తాము.",
+    getDirections: "దిశలు పొందండి",
+    screenReplacement: "స్క్రీన్ రీప్లేస్‌మెంట్",
+    batteryReplacement: "బ్యాటరీ రీప్లేస్‌మెంట్",
+    chargingProblem: "ఛార్జింగ్ సమస్య",
+    speakerMicIssue: "స్పీకర్/మైక్రోఫోన్ సమస్య",
+    softwareProblem: "సాఫ్ట్‌వేర్ సమస్య",
+    waterDamage: "నీటి నష్టం",
+    otherIssue: "ఇతర సమస్య",
+    newSmartphones: "కొత్త స్మార్ట్‌ఫోన్‌లు",
+    usedPhones: "వాడిన/రీఫర్బిష్డ్ ఫోన్‌లు",
+    mobileAccessories: "మొబైల్ యాక్సెసరీలు",
+    mobileRepair: "మొబైల్ మరమ్మతు సేవలు",
+    buyOldPhones: "మేము పాత ఫోన్‌లు కొనుగోలు చేస్తాము",
+    heroSubtitle: "మా మూడు శాఖలలో తాజా స్మార్ట్‌ఫోన్‌లు, యాక్సెసరీలు మరియు నిపుణ మరమ్మతు సేవలను అన్వేషించండి.",
+    exploreProducts: "ఉత్పత్తులు చూడండి",
+    contactUs: "సంప్రదించండి",
+    peddapuram: "పెద్దాపురం",
+    divili: "దివిలి",
+    prathipadu: "ప్రతిపాడు",
+    mainRoad: "మెయిన్ రోడ్",
+    off: "తగ్గింపు",
+    limitedOffer: "పరిమిత సమయ ఆఫర్",
+    name: "పేరు",
+  },
+};
+
+type TranslationKey = keyof typeof translations.en;
+
+interface LanguageContextType {
+  lang: Language;
+  setLang: (lang: Language) => void;
+  t: (key: TranslationKey) => string;
+}
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export const LanguageProvider = ({ children }: { children: ReactNode }) => {
+  const [lang, setLang] = useState<Language>('en');
+  const t = (key: TranslationKey) => translations[lang][key] || key;
+  return (
+    <LanguageContext.Provider value={{ lang, setLang, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+};
+
+export const useLanguage = () => {
+  const ctx = useContext(LanguageContext);
+  if (!ctx) throw new Error('useLanguage must be used within LanguageProvider');
+  return ctx;
+};
