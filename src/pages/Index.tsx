@@ -9,7 +9,10 @@ import { Smartphone, Wrench, ShoppingBag, Recycle, Headphones } from "lucide-rea
 
 const Index = () => {
   const { t } = useLanguage();
-  const featured = products.slice(0, 4);
+
+  const newPhones = products.filter((p) => p.category === "new");
+  const usedPhones = products.filter((p) => p.category === "used");
+  const accessories = products.filter((p) => p.category === "accessory");
   const offers = products.filter((p) => p.isOffer);
 
   const services = [
@@ -50,11 +53,43 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Featured */}
+      {/* New Phones */}
       <section className="section-padding py-20">
-        <SectionHeading title={t("featuredPhones")} />
+        <SectionHeading title={t("newSmartphones")} />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featured.map((p) => (
+          {newPhones.slice(0, 4).map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+        <div className="text-center mt-8">
+          <Link to="/products" className="text-sm font-medium text-primary hover:underline">
+            {t("viewAll")} →
+          </Link>
+        </div>
+      </section>
+
+      {/* Used / Refurbished Phones */}
+      <section className="surface-alt py-20">
+        <div className="section-padding">
+          <SectionHeading title={t("usedPhonesSection")} subtitle={t("usedPhonesDesc")} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {usedPhones.slice(0, 4).map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link to="/products" className="text-sm font-medium text-primary hover:underline">
+              {t("viewAll")} →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Accessories */}
+      <section className="section-padding py-20">
+        <SectionHeading title={t("accessoriesSection")} subtitle={t("accessoriesDesc")} />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          {accessories.slice(0, 5).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>
@@ -71,7 +106,7 @@ const Index = () => {
           <div className="section-padding">
             <SectionHeading title={t("specialOffers")} subtitle={t("limitedOffer")} />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {offers.map((p) => (
+              {offers.slice(0, 3).map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
