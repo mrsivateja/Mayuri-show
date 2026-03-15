@@ -5,6 +5,7 @@ import { Phone, MessageCircle } from "lucide-react";
 const ProductCard = ({ product }: { product: Product }) => {
   const { t } = useLanguage();
   const whatsappMsg = encodeURIComponent(`Hi, I'm interested in ${product.name} (₹${product.price.toLocaleString()}). Is it available?`);
+  const isAccessory = product.category === "accessory";
 
   return (
     <div className="group rounded-lg bg-card border border-border overflow-hidden hover-lift">
@@ -20,6 +21,11 @@ const ProductCard = ({ product }: { product: Product }) => {
             {product.offerLabel}
           </span>
         )}
+        {product.category === "used" && product.condition && (
+          <span className="absolute top-3 right-3 bg-foreground/80 text-background text-xs font-medium px-3 py-1 rounded-full">
+            {product.condition}
+          </span>
+        )}
         {!product.inStock && (
           <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
             <span className="text-sm font-medium text-muted-foreground">{t("outOfStock")}</span>
@@ -28,7 +34,7 @@ const ProductCard = ({ product }: { product: Product }) => {
       </div>
       <div className="p-4 space-y-3">
         <div>
-          <p className="text-xs text-muted-foreground font-medium">{product.brand}</p>
+          {!isAccessory && <p className="text-xs text-muted-foreground font-medium">{product.brand}</p>}
           <h3 className="text-sm font-semibold leading-tight mt-0.5">{product.name}</h3>
         </div>
         <div className="flex items-baseline gap-2">
@@ -39,10 +45,12 @@ const ProductCard = ({ product }: { product: Product }) => {
             </span>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <span className="text-xs bg-muted px-2 py-1 rounded-sm">{product.ram} RAM</span>
-          <span className="text-xs bg-muted px-2 py-1 rounded-sm">{product.storage}</span>
-        </div>
+        {!isAccessory && (product.ram || product.storage) && (
+          <div className="flex flex-wrap gap-2">
+            {product.ram && <span className="text-xs bg-muted px-2 py-1 rounded-sm">{product.ram} RAM</span>}
+            {product.storage && <span className="text-xs bg-muted px-2 py-1 rounded-sm">{product.storage}</span>}
+          </div>
+        )}
         <ul className="space-y-1">
           {product.specs.slice(0, 3).map((s) => (
             <li key={s} className="text-xs text-muted-foreground">• {s}</li>
