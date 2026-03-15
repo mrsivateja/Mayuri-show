@@ -1,3 +1,5 @@
+export type ProductCategory = "new" | "used" | "accessory";
+
 export interface Product {
   id: string;
   name: string;
@@ -11,6 +13,8 @@ export interface Product {
   inStock: boolean;
   isOffer?: boolean;
   offerLabel?: string;
+  category: ProductCategory;
+  condition?: string;
 }
 
 export interface Branch {
@@ -56,6 +60,7 @@ export const branches: Branch[] = [
 export const WHATSAPP_NUMBER = "919014371183";
 
 export const products: Product[] = [
+  // --- NEW PHONES ---
   {
     id: "1",
     name: "Samsung Galaxy S24 Ultra",
@@ -69,6 +74,7 @@ export const products: Product[] = [
     inStock: true,
     isOffer: true,
     offerLabel: "₹10,000 off",
+    category: "new",
   },
   {
     id: "2",
@@ -80,6 +86,7 @@ export const products: Product[] = [
     storage: "256 GB",
     specs: ["6.7\" Super Retina XDR", "48MP Camera", "A17 Pro Chip", "Titanium Design"],
     inStock: true,
+    category: "new",
   },
   {
     id: "3",
@@ -94,6 +101,7 @@ export const products: Product[] = [
     inStock: true,
     isOffer: true,
     offerLabel: "₹5,000 off",
+    category: "new",
   },
   {
     id: "4",
@@ -105,6 +113,7 @@ export const products: Product[] = [
     storage: "256 GB",
     specs: ["6.36\" LTPO AMOLED", "50MP Leica", "4610mAh Battery", "Snapdragon 8 Gen 3"],
     inStock: true,
+    category: "new",
   },
   {
     id: "5",
@@ -116,6 +125,7 @@ export const products: Product[] = [
     storage: "128 GB",
     specs: ["6.78\" AMOLED", "50MP Camera", "5000mAh Battery", "Dimensity 8200"],
     inStock: true,
+    category: "new",
   },
   {
     id: "6",
@@ -130,6 +140,7 @@ export const products: Product[] = [
     inStock: false,
     isOffer: true,
     offerLabel: "₹3,000 off",
+    category: "new",
   },
   {
     id: "7",
@@ -141,6 +152,7 @@ export const products: Product[] = [
     storage: "256 GB",
     specs: ["6.7\" AMOLED", "50MP Camera", "4600mAh Battery", "Dimensity 8200"],
     inStock: true,
+    category: "new",
   },
   {
     id: "8",
@@ -152,6 +164,133 @@ export const products: Product[] = [
     storage: "128 GB",
     specs: ["6.6\" Super AMOLED", "50MP Camera", "5000mAh Battery", "Exynos 1480"],
     inStock: true,
+    category: "new",
+  },
+
+  // --- USED / REFURBISHED PHONES ---
+  {
+    id: "u1",
+    name: "iPhone 13",
+    brand: "Apple",
+    price: 34999,
+    originalPrice: 49900,
+    image: "https://images.unsplash.com/photo-1632633173522-47456de71b68?w=400&h=400&fit=crop",
+    ram: "4 GB",
+    storage: "128 GB",
+    specs: ["6.1\" Super Retina XDR", "12MP Dual Camera", "A15 Bionic", "Face ID"],
+    inStock: true,
+    category: "used",
+    condition: "Excellent",
+  },
+  {
+    id: "u2",
+    name: "Samsung Galaxy S22",
+    brand: "Samsung",
+    price: 24999,
+    originalPrice: 72999,
+    image: "https://images.unsplash.com/photo-1644501635467-c4940e070529?w=400&h=400&fit=crop",
+    ram: "8 GB",
+    storage: "128 GB",
+    specs: ["6.1\" Dynamic AMOLED", "50MP Camera", "3700mAh Battery", "Snapdragon 8 Gen 1"],
+    inStock: true,
+    category: "used",
+    condition: "Good",
+  },
+  {
+    id: "u3",
+    name: "OnePlus 10 Pro",
+    brand: "OnePlus",
+    price: 22999,
+    originalPrice: 66999,
+    image: "https://images.unsplash.com/photo-1546054454-aa26e2b734c7?w=400&h=400&fit=crop",
+    ram: "8 GB",
+    storage: "128 GB",
+    specs: ["6.7\" QHD+ LTPO", "48MP Hasselblad", "5000mAh Battery", "Snapdragon 8 Gen 1"],
+    inStock: true,
+    category: "used",
+    condition: "Good",
+  },
+  {
+    id: "u4",
+    name: "Xiaomi 12 Pro",
+    brand: "Xiaomi",
+    price: 19999,
+    originalPrice: 62999,
+    image: "https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=400&h=400&fit=crop",
+    ram: "8 GB",
+    storage: "256 GB",
+    specs: ["6.73\" AMOLED", "50MP Triple Camera", "4600mAh Battery", "Snapdragon 8 Gen 1"],
+    inStock: true,
+    category: "used",
+    condition: "Average",
+  },
+
+  // --- ACCESSORIES ---
+  {
+    id: "a1",
+    name: "Premium Tempered Glass",
+    brand: "Generic",
+    price: 299,
+    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=400&h=400&fit=crop",
+    ram: "",
+    storage: "",
+    specs: ["9H Hardness", "Anti-Fingerprint", "Bubble-Free Installation", "Universal Fit"],
+    inStock: true,
+    category: "accessory",
+  },
+  {
+    id: "a2",
+    name: "65W Fast Charger",
+    brand: "Generic",
+    price: 899,
+    originalPrice: 1299,
+    image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=400&h=400&fit=crop",
+    ram: "",
+    storage: "",
+    specs: ["65W Super Fast Charging", "USB-C", "Universal Compatibility", "Compact Design"],
+    inStock: true,
+    category: "accessory",
+    isOffer: true,
+    offerLabel: "30% off",
+  },
+  {
+    id: "a3",
+    name: "Wireless Earbuds Pro",
+    brand: "Generic",
+    price: 1499,
+    originalPrice: 2499,
+    image: "https://images.unsplash.com/photo-1590658268037-6bf12f032f55?w=400&h=400&fit=crop",
+    ram: "",
+    storage: "",
+    specs: ["Active Noise Cancellation", "30hr Battery Life", "IPX5 Water Resistant", "Bluetooth 5.3"],
+    inStock: true,
+    category: "accessory",
+    isOffer: true,
+    offerLabel: "40% off",
+  },
+  {
+    id: "a4",
+    name: "Silicone Phone Case",
+    brand: "Generic",
+    price: 199,
+    image: "https://images.unsplash.com/photo-1541877590-a1c8d5e38fd4?w=400&h=400&fit=crop",
+    ram: "",
+    storage: "",
+    specs: ["Shockproof Protection", "Slim & Lightweight", "Anti-Slip Grip", "Multiple Colors"],
+    inStock: true,
+    category: "accessory",
+  },
+  {
+    id: "a5",
+    name: "10000mAh Power Bank",
+    brand: "Generic",
+    price: 999,
+    image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400&h=400&fit=crop",
+    ram: "",
+    storage: "",
+    specs: ["10000mAh Capacity", "22.5W Fast Charge", "Dual USB Output", "LED Indicator"],
+    inStock: true,
+    category: "accessory",
   },
 ];
 
