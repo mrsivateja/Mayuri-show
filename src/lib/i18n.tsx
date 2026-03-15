@@ -155,6 +155,15 @@ const translations = {
     off: "తగ్గింపు",
     limitedOffer: "పరిమిత సమయ ఆఫర్",
     name: "పేరు",
+    usedPhonesSection: "వాడిన & రీఫర్బిష్డ్ ఫోన్‌లు",
+    usedPhonesDesc: "అజేయ ధరల వద్ద నాణ్యత-తనిఖీ చేసిన ప్రీ-ఓన్డ్ ఫోన్‌లు",
+    accessoriesSection: "మొబైల్ యాక్సెసరీలు",
+    accessoriesDesc: "ఛార్జర్‌లు, కేసులు, ఇయర్‌బడ్‌లు మరియు మీ ఫోన్‌కు అవసరమైన ప్రతిదీ",
+    condition: "స్థితి",
+    allCategories: "అన్నీ",
+    newCategory: "కొత్త ఫోన్‌లు",
+    usedCategory: "వాడిన ఫోన్‌లు",
+    accessoryCategory: "యాక్సెసరీలు",
   },
 };
 
