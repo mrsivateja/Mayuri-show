@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Plus, Edit, Package, Image, Tag, Smartphone, Laptop, Watch, Headphones } from "lucide-react";
+import { Trash2, Plus, Edit, Package, Image, Tag, Smartphone, Laptop, Watch, Headphones, Lock, ShieldCheck, ArrowRight } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 const emptyProduct: Omit<Product, "id"> = {
@@ -111,13 +111,27 @@ const ProductForm = ({ product, setProduct, isNew, handleAddProduct, handleUpdat
 const Admin = () => {
   const { products, addProduct, updateProduct, deleteProduct, toggleCarousel, toggleOffer, carouselItems, offerItems } =
     useProductStore();
+  
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [password, setPassword] = useState("");
+  const adminPassword = import.meta.env.VITE_ADMIN_PASSWORD || "admin123";
+
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [newProduct, setNewProduct] = useState<Omit<Product, "id">>(emptyProduct);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [specsInput, setSpecsInput] = useState("");
-  const [offerLabelInput, setOfferLabelInput] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("all");
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === adminPassword) {
+      setIsAuthenticated(true);
+      toast({ title: "Access Granted", description: "Welcome to the Secure Hub." });
+    } else {
+      toast({ variant: "destructive", title: "Access Denied", description: "Incorrect Matrix Key." });
+    }
+  };
 
   const filteredProducts = filterCategory === "all" ? products : products.filter((p) => p.category === filterCategory);
 
@@ -153,6 +167,46 @@ const Admin = () => {
     { id: "accessory", label: "Accessory", icon: <Headphones className="h-3.5 w-3.5" /> },
   ];
 
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center section-padding py-20 bg-background overflow-hidden relative">
+        <div className="absolute top-1/4 -left-20 w-80 h-80 bg-primary/20 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-[#FF9900]/10 rounded-full blur-[120px] animate-pulse" />
+        
+        <Card className="w-full max-w-md glass-card-amazon p-8 rounded-[2.5rem] border-border/50 shadow-2xl relative z-10 animate-in fade-in zoom-in duration-500">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
+              <Lock className="text-primary" size={32} />
+            </div>
+            <h1 className="text-2xl font-black uppercase tracking-tight text-foreground">Secure Matrix Access</h1>
+            <p className="text-sm text-muted-foreground mt-2 font-medium uppercase tracking-widest text-[10px]">Administrative Clearance Required</p>
+          </div>
+          
+          <form onSubmit={handleLogin} className="space-y-6">
+            <div className="space-y-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Access Key</Label>
+              <Input 
+                type="password" 
+                placeholder="••••••••" 
+                className="h-14 rounded-2xl bg-muted/30 border-border/50 text-center text-lg font-bold tracking-widest focus:ring-primary/20"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <Button type="submit" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest gap-2 group transition-all hover:shadow-xl hover:shadow-primary/20">
+              Decrypt Access <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </form>
+          
+          <div className="mt-8 pt-6 border-t border-border/50 flex items-center justify-center gap-2">
+            <ShieldCheck size={14} className="text-[#FF9900]" />
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">Authorized Personnel Only</span>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="section-padding py-24 md:py-32 min-h-screen">
       <div className="glass-card p-5 sm:p-8 md:p-12 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl">
@@ -164,24 +218,27 @@ const Admin = () => {
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Admin Dashboard</h1>
             <p className="text-sm text-muted-foreground mt-1">Manage products, carousel items, and offers</p>
           </div>
-          <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="w-full sm:w-auto h-12 px-6 rounded-xl shadow-lg shadow-primary/20"><Plus className="mr-2 h-4 w-4" />Add Product</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg w-[95vw] rounded-2xl">
-              <DialogHeader><DialogTitle>Add New Product</DialogTitle></DialogHeader>
-              <ProductForm 
-                product={newProduct} 
-                setProduct={setNewProduct} 
-                isNew 
-                handleAddProduct={handleAddProduct}
-                handleUpdateProduct={handleUpdateProduct}
-                brands={brands}
-                specsInput={specsInput}
-                setSpecsInput={setSpecsInput}
-              />
-            </DialogContent>
-          </Dialog>
+          <div className="flex gap-2 w-full sm:w-auto">
+            <Button variant="outline" onClick={() => setIsAuthenticated(false)} className="rounded-xl h-12 px-4 italic font-bold">Lock</Button>
+            <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="flex-1 sm:flex-none h-12 px-6 rounded-xl shadow-lg shadow-primary/20"><Plus className="mr-2 h-4 w-4" />Add Product</Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg w-[95vw] rounded-2xl">
+                <DialogHeader><DialogTitle>Add New Product</DialogTitle></DialogHeader>
+                <ProductForm 
+                  product={newProduct} 
+                  setProduct={setNewProduct} 
+                  isNew 
+                  handleAddProduct={handleAddProduct}
+                  handleUpdateProduct={handleUpdateProduct}
+                  brands={brands}
+                  specsInput={specsInput}
+                  setSpecsInput={setSpecsInput}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <Tabs defaultValue="products" className="w-full">
@@ -265,12 +322,6 @@ const Admin = () => {
                 </Card>
               ))}
             </div>
-            {filteredProducts.length === 0 && (
-              <div className="text-center py-20 bg-muted/10 rounded-[2.5rem] border border-dashed border-border mt-8">
-                 <Package className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
-                 <p className="text-sm font-black text-muted-foreground uppercase tracking-widest">No products in this matrix</p>
-              </div>
-            )}
           </TabsContent>
 
           <TabsContent value="carousel">

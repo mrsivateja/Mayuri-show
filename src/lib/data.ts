@@ -62,7 +62,7 @@ export const branches: Branch[] = [
   },
 ];
 
-export const WHATSAPP_NUMBER = "919014371183";
+export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "919014371183";
 
 export const products: Product[] = [
   // --- NEW PHONES ---
