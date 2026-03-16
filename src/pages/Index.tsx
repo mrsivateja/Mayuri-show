@@ -6,6 +6,13 @@ import BranchCard from "@/components/BranchCard";
 import SectionHeading from "@/components/SectionHeading";
 import heroBg from "@/assets/hero-bg.jpg";
 import { Smartphone, Wrench, ShoppingBag, Recycle, Headphones } from "lucide-react";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+} from "@/components/ui/carousel";
 
 const Index = () => {
   const { t } = useLanguage();
@@ -53,13 +60,21 @@ const Index = () => {
         </div>
       </section>
 
-      {/* New Phones */}
+      {/* New Phones Carousel */}
       <section className="section-padding py-20">
         <SectionHeading title={t("newSmartphones")} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {newPhones.slice(0, 4).map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
+        <div className="px-12">
+          <Carousel opts={{ align: "start", loop: true }}>
+            <CarouselContent>
+              {newPhones.map((p) => (
+                <CarouselItem key={p.id} className="sm:basis-1/2 lg:basis-1/4">
+                  <ProductCard product={p} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
         </div>
         <div className="text-center mt-8">
           <Link to="/products" className="text-sm font-medium text-primary hover:underline">
@@ -68,14 +83,22 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Used / Refurbished Phones */}
+      {/* Used / Refurbished Phones Carousel */}
       <section className="surface-alt py-20">
         <div className="section-padding">
           <SectionHeading title={t("usedPhonesSection")} subtitle={t("usedPhonesDesc")} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {usedPhones.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+          <div className="px-12">
+            <Carousel opts={{ align: "start", loop: true }}>
+              <CarouselContent>
+                {usedPhones.map((p) => (
+                  <CarouselItem key={p.id} className="sm:basis-1/2 lg:basis-1/4">
+                    <ProductCard product={p} />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious />
+              <CarouselNext />
+            </Carousel>
           </div>
           <div className="text-center mt-8">
             <Link to="/products" className="text-sm font-medium text-primary hover:underline">
@@ -85,13 +108,21 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Accessories */}
+      {/* Accessories Carousel */}
       <section className="section-padding py-20">
         <SectionHeading title={t("accessoriesSection")} subtitle={t("accessoriesDesc")} />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {accessories.slice(0, 5).map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
+        <div className="px-12">
+          <Carousel opts={{ align: "start", loop: true }}>
+            <CarouselContent>
+              {accessories.map((p) => (
+                <CarouselItem key={p.id} className="basis-1/2 sm:basis-1/3 lg:basis-1/5">
+                  <ProductCard product={p} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
         </div>
         <div className="text-center mt-8">
           <Link to="/products" className="text-sm font-medium text-primary hover:underline">
@@ -100,15 +131,23 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Special Offers */}
+      {/* Special Offers Carousel */}
       {offers.length > 0 && (
         <section className="surface-alt py-20">
           <div className="section-padding">
             <SectionHeading title={t("specialOffers")} subtitle={t("limitedOffer")} />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {offers.slice(0, 3).map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
+            <div className="px-12">
+              <Carousel opts={{ align: "start", loop: true }}>
+                <CarouselContent>
+                  {offers.map((p) => (
+                    <CarouselItem key={p.id} className="sm:basis-1/2 lg:basis-1/3">
+                      <ProductCard product={p} />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <CarouselPrevious />
+                <CarouselNext />
+              </Carousel>
             </div>
           </div>
         </section>
