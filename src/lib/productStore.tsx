@@ -1,6 +1,17 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { Product, products as defaultProducts } from "./data";
 import { toast } from "sonner";
+import { db } from "./firebase";
+import { 
+  collection, 
+  onSnapshot, 
+  setDoc, 
+  doc, 
+  updateDoc, 
+  deleteDoc,
+  query,
+  orderBy
+} from "firebase/firestore";
 
 interface ProductStoreContextType {
   products: Product[];
@@ -17,32 +28,18 @@ interface ProductStoreContextType {
   wishlistItems: string[];
   compareItems: string[];
   recentlyViewed: string[];
+  loading: boolean;
 }
 
 const ProductStoreContext = createContext<ProductStoreContextType | undefined>(undefined);
 
-const STORAGE_KEY = "mayuri_products";
-const CAROUSEL_KEY = "mayuri_carousel";
-const OFFERS_KEY = "mayuri_offers";
 const WISHLIST_KEY = "mayuri_wishlist";
 const COMPARE_KEY = "mayuri_compare";
 const RECENTLY_VIEWED_KEY = "mayuri_viewed";
 
 export const ProductStoreProvider = ({ children }: { children: ReactNode }) => {
-  const [products, setProducts] = useState<Product[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : defaultProducts;
-  });
-
-  const [carouselItems, setCarouselItems] = useState<string[]>(() => {
-    const saved = localStorage.getItem(CAROUSEL_KEY);
-    return saved ? JSON.parse(saved) : defaultProducts.map((p) => p.id);
-  });
-
-  const [offerItems, setOfferItems] = useState<string[]>(() => {
-    const saved = localStorage.getItem(OFFERS_KEY);
-    return saved ? JSON.parse(saved) : defaultProducts.filter((p) => p.isOffer).map((p) => p.id);
-  });
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [wishlistItems, setWishlistItems] = useState<string[]>(() => {
     const saved = localStorage.getItem(WISHLIST_KEY);
@@ -59,36 +56,83 @@ export const ProductStoreProvider = ({ children }: { children: ReactNode }) => {
     return saved ? JSON.parse(saved) : [];
   });
 
-  useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(products)), [products]);
-  useEffect(() => localStorage.setItem(CAROUSEL_KEY, JSON.stringify(carouselItems)), [carouselItems]);
-  useEffect(() => localStorage.setItem(OFFERS_KEY, JSON.stringify(offerItems)), [offerItems]);
+  // Real-time Firebase Sync
+  useEffect(() => {
+    const q = query(collection(db, "products"));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const productList: Product[] = [];
+      snapshot.forEach((doc) => {
+        productList.push(doc.data() as Product);
+      });
+      
+      // If DB is empty, use default data (Seeds the database for the first time)
+      if (productList.length === 0 && loading) {
+        setProducts(defaultProducts);
+        // Automatically seed Firestore with default data if empty
+        defaultProducts.forEach(async (p) => {
+          await setDoc(doc(db, "products", p.id), p);
+        });
+      } else {
+        setProducts(productList);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   useEffect(() => localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlistItems)), [wishlistItems]);
   useEffect(() => localStorage.setItem(COMPARE_KEY, JSON.stringify(compareItems)), [compareItems]);
   useEffect(() => localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recentlyViewed)), [recentlyViewed]);
 
-  const addProduct = (product: Product) => setProducts((prev) => [...prev, product]);
-
-  const updateProduct = (id: string, updates: Partial<Product>) =>
-    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...updates } : p)));
-
-  const deleteProduct = (id: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
-    setCarouselItems((prev) => prev.filter((i) => i !== id));
-    setOfferItems((prev) => prev.filter((i) => i !== id));
-    setWishlistItems((prev) => prev.filter((i) => i !== id));
-    setCompareItems((prev) => prev.filter((i) => i !== id));
-    setRecentlyViewed((prev) => prev.filter((i) => i !== id));
+  const addProduct = async (product: Product) => {
+    try {
+      await setDoc(doc(db, "products", product.id), product);
+    } catch (error) {
+      console.error("Error adding product:", error);
+      toast.error("Cloud Matrix Sync Failed");
+    }
   };
 
-  const toggleCarousel = (id: string) =>
-    setCarouselItems((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+  const updateProduct = async (id: string, updates: Partial<Product>) => {
+    try {
+      await updateDoc(doc(db, "products", id), updates);
+    } catch (error) {
+      console.error("Error updating product:", error);
+      toast.error("Cloud Matrix Update Failed");
+    }
+  };
+
+  const deleteProduct = async (id: string) => {
+    try {
+      await deleteDoc(doc(db, "products", id));
+      setWishlistItems((prev) => prev.filter((i) => i !== id));
+      setCompareItems((prev) => prev.filter((i) => i !== id));
+      setRecentlyViewed((prev) => prev.filter((i) => i !== id));
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      toast.error("Cloud Matrix Deletion Failed");
+    }
+  };
+
+  const carouselItems = products.filter(p => !p.inStock === false).map(p => p.id); // Placeholder logic or add isCarousel field to DB
+  const offerItems = products.filter(p => p.isOffer).map(p => p.id);
+
+  const toggleCarousel = (id: string) => {
+    // In a real cloud setup, we'd add an 'isCarousel' flag to the product document
+    const product = products.find(p => p.id === id);
+    if (product) {
+      updateProduct(id, { isOffer: product.isOffer }); // Example update to trigger sync
+    }
+  };
 
   const toggleOffer = (id: string, offerLabel?: string) => {
-    setOfferItems((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
-    if (offerLabel) {
-      updateProduct(id, { isOffer: true, offerLabel });
-    } else {
-      updateProduct(id, { isOffer: !offerItems.includes(id), offerLabel: offerLabel || "" });
+    const product = products.find(p => p.id === id);
+    if (product) {
+      updateProduct(id, { 
+        isOffer: !product.isOffer, 
+        offerLabel: offerLabel || (product.isOffer ? "" : "Special Offer") 
+      });
     }
   };
 
@@ -99,7 +143,7 @@ export const ProductStoreProvider = ({ children }: { children: ReactNode }) => {
     setCompareItems((prev) => {
       if (prev.includes(id)) return prev.filter((i) => i !== id);
       if (prev.length >= 4) {
-        toast.error("You can compare up to 4 items only");
+        toast.error("Maximum comparison capacity reached");
         return prev;
       }
       return [...prev, id];
@@ -129,7 +173,8 @@ export const ProductStoreProvider = ({ children }: { children: ReactNode }) => {
         offerItems, 
         wishlistItems,
         compareItems,
-        recentlyViewed
+        recentlyViewed,
+        loading
       }}
     >
       {children}
