@@ -1,11 +1,12 @@
-import { Branch } from "@/lib/data";
+import React from "react";
 import { useLanguage } from "@/lib/i18n";
+import { Branch } from "@/lib/data";
 import { MapPin, Phone } from "lucide-react";
 
-const BranchCard = ({ branch }: { branch: Branch }) => {
+const BranchCard: React.FC<{ branch: Branch }> = ({ branch }) => {
   const { t, lang } = useLanguage();
   return (
-    <div className="rounded-lg border border-border bg-card p-6 space-y-4 hover-lift">
+    <div className="rounded-2xl glass-card p-6 space-y-4 hover-lift">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
           <MapPin size={18} className="text-primary" />

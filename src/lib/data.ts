@@ -1,4 +1,4 @@
-export type ProductCategory = "new" | "used" | "accessory";
+export type ProductCategory = "new" | "used" | "accessory" | "tablet" | "smartwatch" | "laptop";
 
 export interface Product {
   id: string;
@@ -15,6 +15,11 @@ export interface Product {
   offerLabel?: string;
   category: ProductCategory;
   condition?: string;
+  isBestSeller?: boolean;
+  isNewArrival?: boolean;
+  rating?: number;
+  reviewsCount?: number;
+  description?: string;
 }
 
 export interface Branch {
@@ -294,7 +299,25 @@ export const products: Product[] = [
   },
 ];
 
-export const brands = ["Samsung", "Apple", "OnePlus", "Xiaomi", "Vivo", "Realme", "OPPO"];
+export const brands = [
+  "Samsung", 
+  "Apple", 
+  "OnePlus", 
+  "Google",
+  "Xiaomi", 
+  "Vivo", 
+  "Realme", 
+  "OPPO", 
+  "Motorola", 
+  "Nothing", 
+  "ASUS", 
+  "IQOO", 
+  "POCO", 
+  "Infinix", 
+  "Tecno", 
+  "Lava",
+  "Nokia"
+];
 
 export const problemTypes = [
   { value: "screen", en: "Screen Replacement", te: "స్క్రీన్ రీప్లేస్‌మెంట్" },

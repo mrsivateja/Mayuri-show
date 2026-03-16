@@ -6,67 +6,52 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 12%;
-    --card: 30 50% 98%;
-    --card-foreground: 0 0% 12%;
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 12%;
-    --primary: 24 95% 53%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 30 30% 96%;
-    --secondary-foreground: 0 0% 12%;
-    --muted: 30 20% 96%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 30 40% 96%;
-    --accent-foreground: 0 0% 12%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 30 15% 88%;
-    --input: 30 15% 88%;
-    --ring: 24 95% 53%;
-    --radius: 1.125rem;
-    --whatsapp: 142 70% 49%;
-    --whatsapp-foreground: 0 0% 100%;
-    --surface-alt: 30 30% 97%;
-    --sidebar-background: 30 20% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 24 95% 53%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 30 30% 95%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 30 15% 91%;
-    --sidebar-ring: 24 95% 53%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 36 100% 50%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222 47% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 1rem;
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(0, 0, 0, 0.1);
   }
 
   .dark {
-    --background: 20 10% 7%;
-    --foreground: 30 20% 95%;
-    --card: 20 10% 10%;
-    --card-foreground: 30 20% 95%;
-    --popover: 20 10% 10%;
-    --popover-foreground: 30 20% 95%;
-    --primary: 24 95% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 20 10% 15%;
-    --secondary-foreground: 30 20% 95%;
-    --muted: 20 10% 15%;
-    --muted-foreground: 30 10% 65%;
-    --accent: 20 10% 15%;
-    --accent-foreground: 30 20% 95%;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 36 100% 50%;
+    --primary-foreground: 222 47% 1.1%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 95%;
-    --border: 20 10% 20%;
-    --input: 20 10% 20%;
-    --ring: 24 95% 55%;
-    --sidebar-background: 20 10% 10%;
-    --sidebar-foreground: 30 20% 95%;
-    --sidebar-primary: 24 95% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 20 10% 15%;
-    --sidebar-accent-foreground: 30 20% 95%;
-    --sidebar-border: 20 10% 15%;
-    --sidebar-ring: 24 95% 55%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --glass-bg: rgba(19, 25, 33, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
   }
 }
 
@@ -75,27 +60,90 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold tracking-tight text-foreground;
+    @apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
+    background-image: 
+      radial-gradient(at 0% 0%, hsla(24, 100%, 50%, 0.1) 0, transparent 50%),
+      radial-gradient(at 100% 0%, hsla(216, 27%, 20%, 0.1) 0, transparent 50%);
+    background-attachment: fixed;
   }
 }
 
 @layer utilities {
   .section-padding {
-    @apply px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto;
+    @apply px-4 max-w-[1500px] mx-auto w-full;
   }
-  .glass-header {
-    @apply backdrop-blur-xl bg-background/80 border-b border-border/50;
+  
+  .glass-amazon-header {
+    @apply backdrop-blur-xl border-b transition-colors duration-300;
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
   }
-  .hover-lift {
-    @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-lg;
+
+  .glass-amazon-subnav {
+    @apply backdrop-blur-lg border-b transition-colors duration-300;
+    background: var(--glass-bg);
+    opacity: 0.9;
+    border-color: var(--glass-border);
   }
-  .fade-up {
-    @apply animate-fade-in;
+
+  .glass-card-amazon {
+    @apply backdrop-blur-md border shadow-xl transition-all duration-300;
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
   }
-  .surface-alt {
-    @apply bg-card;
+  .glass-card-amazon:hover {
+    @apply shadow-2xl;
+    border-color: rgba(var(--primary), 0.3);
+  }
+
+  .glass-card {
+    @apply backdrop-blur-xl border shadow-2xl transition-all duration-300;
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+  }
+
+  .amazon-search-container-glass {
+    @apply flex flex-1 h-10 rounded-xl overflow-hidden backdrop-blur-md border transition-all;
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--glass-border);
+  }
+  .dark .amazon-search-container-glass {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .amazon-search-container-glass:focus-within {
+    @apply ring-2 ring-[#FF9900];
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .amazon-search-input-glass {
+    @apply flex-1 px-4 outline-none border-none bg-transparent placeholder:text-muted-foreground text-foreground;
+  }
+
+  .amazon-search-button-glass {
+    @apply bg-[#FF9900] hover:bg-[#FFAC31] px-5 flex items-center justify-center cursor-pointer transition-all backdrop-blur-md text-white;
+  }
+
+  .glass-nav-item {
+    @apply flex flex-col justify-center px-3 py-1 border border-transparent hover:bg-black/5 dark:hover:bg-white/10 rounded-xl cursor-pointer transition-all;
+  }
+
+  .amazon-button-glass {
+    @apply bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] rounded-full py-2 px-4 text-sm font-bold shadow-lg transition-all text-[#0F1111] text-center active:scale-95;
+  }
+
+  .amazon-button-secondary-glass {
+    @apply bg-secondary hover:bg-secondary/80 backdrop-blur-md border border-border rounded-xl py-2 px-4 text-sm font-medium shadow-sm transition-all text-foreground text-center;
+  }
+
+  .link-amazon-glass {
+    @apply text-[#007185] dark:text-[#00a8c6] hover:text-[#C7511F] dark:hover:text-[#FF9900] transition-all;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }

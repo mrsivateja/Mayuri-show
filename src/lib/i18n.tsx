@@ -12,6 +12,8 @@ const translations = {
     sellPhone: "Sell Phone",
     about: "About",
     contact: "Contact",
+    wishlist: "Wishlist",
+    checkAvailability: "Check Availability",
     featuredPhones: "Featured Smartphones",
     specialOffers: "Special Offers",
     ourServices: "Our Services",
@@ -93,6 +95,8 @@ const translations = {
     sellPhone: "ఫోన్ అమ్మండి",
     about: "మా గురించి",
     contact: "సంప్రదించండి",
+    wishlist: "విష్‌లిస్ట్",
+    checkAvailability: "అందుబాటు ఉందో లేదో చూడండి",
     featuredPhones: "ప్రత్యేక స్మార్ట్‌ఫోన్‌లు",
     specialOffers: "ప్రత్యేక ఆఫర్లు",
     ourServices: "మా సేవలు",
@@ -179,7 +183,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [lang, setLang] = useState<Language>('en');
-  const t = (key: TranslationKey) => translations[lang][key] || key;
+  const t = (key: TranslationKey) => (translations[lang] as any)[key] || key;
   return (
     <LanguageContext.Provider value={{ lang, setLang, t }}>
       {children}
