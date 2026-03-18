@@ -38,7 +38,7 @@ const ProductCard = ({ product, onOpenDetail }: ProductCardProps) => {
 
   return (
     <div 
-      className="glass-card-amazon p-4 rounded-[2.5rem] h-full flex flex-col cursor-pointer group relative overflow-hidden"
+      className="glass-card-amazon p-3 md:p-4 rounded-3xl md:rounded-[2.5rem] h-full flex flex-col cursor-pointer group relative overflow-hidden"
       onClick={handleOpenDetail}
     >
       {/* Visual background glow */}
@@ -58,9 +58,9 @@ const ProductCard = ({ product, onOpenDetail }: ProductCardProps) => {
       <div className="absolute top-4 right-4 z-10 flex flex-col gap-2 md:translate-x-12 md:opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-500">
         <button 
           onClick={(e) => { e.stopPropagation(); toggleWishlist(product.id); }}
-          className={`p-2.5 rounded-xl border border-border backdrop-blur-md transition-all hover:scale-110 ${isInWishlist ? 'bg-[#CC0C39] text-white border-[#CC0C39]' : 'bg-background/20 text-muted-foreground hover:text-foreground'}`}
+          className={`p-2 md:p-2.5 rounded-lg md:rounded-xl border border-border backdrop-blur-md transition-all hover:scale-110 ${isInWishlist ? 'bg-[#CC0C39] text-white border-[#CC0C39]' : 'bg-background/20 text-muted-foreground hover:text-foreground'}`}
         >
-          <Heart size={16} className={isInWishlist ? "fill-white" : ""} />
+          <Heart className={`w-3 h-3 md:w-4 md:h-4 ${isInWishlist ? "fill-white" : ""}`} />
         </button>
         <button 
           onClick={handleShare}
@@ -71,7 +71,7 @@ const ProductCard = ({ product, onOpenDetail }: ProductCardProps) => {
       </div>
 
       {/* Image Container */}
-      <div className="bg-muted aspect-square rounded-[2rem] overflow-hidden mb-6 relative flex items-center justify-center p-6 border border-border transition-all group-hover:bg-muted/80">
+      <div className="bg-muted aspect-square rounded-2xl md:rounded-[2rem] overflow-hidden mb-3 md:mb-6 relative flex items-center justify-center p-3 md:p-6 border border-border transition-all group-hover:bg-muted/80">
         <img
           src={product.image}
           alt={product.name}
@@ -82,10 +82,10 @@ const ProductCard = ({ product, onOpenDetail }: ProductCardProps) => {
       </div>
 
       {/* Product Info */}
-      <div className="flex flex-col flex-1 px-2">
-        <p className="text-[10px] font-black text-[#FF9900] uppercase tracking-[0.2em] mb-1">{product.brand}</p>
-        <h3 className="text-base font-black text-foreground leading-tight mb-2 group-hover:text-[#FF9900] transition-colors">
-          {product.name} <span className="text-muted-foreground font-medium">({product.ram}, {product.storage})</span>
+      <div className="flex flex-col flex-1 px-1 md:px-2">
+        <p className="text-[8px] md:text-[10px] font-black text-[#FF9900] uppercase tracking-[0.2em] mb-1">{product.brand}</p>
+        <h3 className="text-xs md:text-base font-black text-foreground leading-tight mb-1 md:mb-2 group-hover:text-[#FF9900] transition-colors line-clamp-2 md:line-clamp-none">
+          {product.name} <span className="text-muted-foreground font-medium text-[10px] md:text-xs">({product.ram}, {product.storage})</span>
         </h3>
         
         {/* Rating */}
@@ -94,9 +94,8 @@ const ProductCard = ({ product, onOpenDetail }: ProductCardProps) => {
               {ratingStars.map((s) => (
                 <Star 
                   key={s} 
-                  size={12} 
+                  className={`w-2 h-2 md:w-3 md:h-3 ${s <= (product.rating || 4.5) ? "" : "text-muted/40"}`}
                   fill={s <= (product.rating || 4.5) ? "currentColor" : "none"} 
-                  className={s <= (product.rating || 4.5) ? "" : "text-muted/40"}
                 />
               ))}
            </div>
@@ -106,13 +105,13 @@ const ProductCard = ({ product, onOpenDetail }: ProductCardProps) => {
         </div>
 
         {/* Pricing */}
-        <div className="flex items-start gap-1 mb-4">
-           <span className="text-sm font-bold text-[#FF9900] mt-1">₹</span>
-           <span className="text-2xl font-black text-foreground tracking-tighter">
+        <div className="flex items-start gap-1 mb-2 md:mb-4">
+           <span className="text-[10px] md:text-sm font-bold text-[#FF9900] mt-1">₹</span>
+           <span className="text-lg md:text-2xl font-black text-foreground tracking-tighter">
               {product.price.toLocaleString()}
            </span>
            {product.originalPrice && (
-              <span className="text-xs text-muted-foreground line-through mt-2 ml-2">
+              <span className="text-[9px] md:text-xs text-muted-foreground line-through mt-2 ml-1 md:ml-2">
                  ₹{product.originalPrice.toLocaleString()}
               </span>
            )}
@@ -128,18 +127,18 @@ const ProductCard = ({ product, onOpenDetail }: ProductCardProps) => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1 md:gap-2">
            <button 
              onClick={handleOpenDetail}
-             className="amazon-button-glass w-full h-11 flex items-center justify-center gap-2"
+             className="amazon-button-glass w-full h-8 md:h-11 flex items-center justify-center gap-1 md:gap-2 text-[10px] md:text-xs"
            >
-             <Eye size={14} /> View Matrix
+             <Eye className="w-3 h-3 md:w-4 md:h-4" /> View Matrix
            </button>
            <button 
              onClick={(e) => { e.stopPropagation(); toggleCompare(product.id); }}
-             className={`h-11 rounded-xl border border-border text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${isInCompare ? 'bg-primary/20 border-primary text-[#FF9900]' : 'hover:bg-muted text-muted-foreground'}`}
+             className={`h-8 md:h-11 rounded-lg md:rounded-xl border border-border text-[8px] md:text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1 md:gap-2 transition-all ${isInCompare ? 'bg-primary/20 border-primary text-[#FF9900]' : 'hover:bg-muted text-muted-foreground'}`}
            >
-             <ArrowRightLeft size={14} /> {isInCompare ? "Compared" : "Compare"}
+             <ArrowRightLeft className="w-3 h-3 md:w-4 md:h-4" /> Compare Model
            </button>
         </div>
       </div>

@@ -1,17 +1,20 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useProductStore } from "@/lib/productStore";
 import { Product, ProductCategory, brands } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Plus, Edit, Package, Image, Tag, Smartphone, Laptop, Watch, Headphones, Lock, ShieldCheck, ArrowRight } from "lucide-react";
+import { Trash2, Plus, Edit, Package, Image as ImageIcon, Tag, Smartphone, Laptop, Watch, Headphones, Lock, ShieldCheck, ArrowRight, Upload, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { storage } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const emptyProduct: Omit<Product, "id"> = {
   name: "",
@@ -23,93 +26,210 @@ const emptyProduct: Omit<Product, "id"> = {
   specs: [],
   inStock: true,
   category: "new",
+  description: "",
+  warranty: "",
+  isCarousel: false,
 };
 
-const ProductForm = ({ product, setProduct, isNew, handleAddProduct, handleUpdateProduct, brands, specsInput, setSpecsInput }: any) => (
-  <div className="grid gap-5 py-4 max-h-[70vh] overflow-y-auto pr-2 no-scrollbar">
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Name</Label>
-        <Input value={product.name} onChange={(e) => setProduct({ ...product, name: e.target.value })} className="rounded-xl h-11" />
+const ProductForm = ({ product, setProduct, isNew, handleAddProduct, handleUpdateProduct, brands, specsInput, setSpecsInput }: any) => {
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check file size (limit to 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ variant: "destructive", title: "File too large", description: "Image must be less than 5MB" });
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
+      const snapshot = await uploadBytes(storageRef, file);
+      const url = await getDownloadURL(snapshot.ref);
+      setProduct({ ...product, image: url });
+      toast({ title: "Image Uploaded", description: "Product image successfully cached in cloud." });
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({ variant: "destructive", title: "Upload Failed", description: "Could not sync image to matrix." });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="grid gap-5 py-4 max-h-[70vh] overflow-y-auto pr-2 no-scrollbar">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Product Name</Label>
+          <Input value={product.name} onChange={(e) => setProduct({ ...product, name: e.target.value })} className="rounded-xl h-11 bg-muted/20 border-border/50" placeholder="e.g. iPhone 15 Pro Max" />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Brand Hub</Label>
+          <Select value={product.brand} onValueChange={(v) => setProduct({ ...product, brand: v })}>
+            <SelectTrigger className="rounded-xl h-11 bg-muted/20 border-border/50 font-bold"><SelectValue /></SelectTrigger>
+            <SelectContent className="rounded-xl">
+              {brands.map((b: string) => <SelectItem key={b} value={b} className="font-bold">{b}</SelectItem>)}
+              <SelectItem value="Generic" className="font-bold">Generic</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Brand</Label>
-        <Select value={product.brand} onValueChange={(v) => setProduct({ ...product, brand: v })}>
-          <SelectTrigger className="rounded-xl h-11"><SelectValue /></SelectTrigger>
-          <SelectContent className="rounded-xl">
-            {brands.map((b: string) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
-            <SelectItem value="Generic">Generic</SelectItem>
-          </SelectContent>
-        </Select>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Live Price (₹)</Label>
+          <Input type="number" value={product.price} onChange={(e) => setProduct({ ...product, price: Number(e.target.value) })} className="rounded-xl h-11 bg-muted/20 border-border/50 font-black" />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">M.R.P. (₹)</Label>
+          <Input type="number" value={product.originalPrice || ""} onChange={(e) => setProduct({ ...product, originalPrice: Number(e.target.value) || undefined })} className="rounded-xl h-11 bg-muted/20 border-border/50 font-bold text-muted-foreground" />
+        </div>
       </div>
+
+      <div className="space-y-4 border border-dashed border-border/50 p-4 rounded-2xl bg-muted/10">
+        <Label className="text-sm font-black uppercase tracking-widest text-[#FF9900]">Visual Matrix (Image)</Label>
+        <div className="flex flex-col sm:flex-row gap-4 items-center">
+          <div className="w-24 h-24 rounded-2xl bg-muted border border-border flex items-center justify-center overflow-hidden shrink-0">
+            {product.image ? (
+              <img src={product.image} alt="Preview" className="w-full h-full object-contain p-2" />
+            ) : (
+              <ImageIcon className="text-muted-foreground/30" size={32} />
+            )}
+          </div>
+          <div className="flex-1 space-y-3 w-full">
+            <div className="flex gap-2">
+              <Input value={product.image} onChange={(e) => setProduct({ ...product, image: e.target.value })} className="rounded-xl h-10 bg-muted/20 border-border/50 text-[10px]" placeholder="Paste Image URL or Upload..." />
+              <input type="file" ref={fileInputRef} onChange={handleImageUpload} className="hidden" accept="image/*" />
+              <Button 
+                type="button" 
+                variant="outline" 
+                disabled={uploading} 
+                onClick={() => fileInputRef.current?.click()}
+                className="rounded-xl h-10 px-4 shrink-0 font-black uppercase tracking-widest text-[10px] gap-2"
+              >
+                {uploading ? <Loader2 className="animate-spin" size={14} /> : <Upload size={14} />} 
+                {uploading ? "Uploading..." : "Upload"}
+              </Button>
+            </div>
+            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">Support: JPG, PNG, WEBP (Max 5MB)</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Sector</Label>
+          <Select value={product.category} onValueChange={(v) => setProduct({ ...product, category: v as ProductCategory })}>
+            <SelectTrigger className="rounded-xl h-11 bg-muted/20 border-border/50 font-bold"><SelectValue /></SelectTrigger>
+            <SelectContent className="rounded-xl">
+              <SelectItem value="new" className="font-bold">New Phone</SelectItem>
+              <SelectItem value="used" className="font-bold">Used Phone</SelectItem>
+              <SelectItem value="tablet" className="font-bold">Tablet</SelectItem>
+              <SelectItem value="smartwatch" className="font-bold">Smartwatch</SelectItem>
+              <SelectItem value="laptop" className="font-bold">Laptop</SelectItem>
+              <SelectItem value="accessory" className="font-bold">Accessory</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Memory</Label>
+          <Input value={product.ram} onChange={(e) => setProduct({ ...product, ram: e.target.value })} className="rounded-xl h-11 bg-muted/20 border-border/50" placeholder="e.g. 12GB" />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Drive</Label>
+          <Input value={product.storage} onChange={(e) => setProduct({ ...product, storage: e.target.value })} className="rounded-xl h-11 bg-muted/20 border-border/50" placeholder="e.g. 256GB" />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground text-[#FF9900]">Product Brief (Description)</Label>
+        <Textarea 
+          value={product.description || ""} 
+          onChange={(e) => setProduct({ ...product, description: e.target.value })} 
+          className="rounded-xl min-h-[100px] bg-muted/20 border-border/50 font-medium text-sm" 
+          placeholder="Describe the unit's condition, features, or unique selling points..." 
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Color Variant</Label>
+          <Input value={product.color || ""} onChange={(e) => setProduct({ ...product, color: e.target.value })} className="rounded-xl h-11 bg-muted/20 border-border/50" placeholder="e.g. Titanium Black" />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Processor / Chipset</Label>
+          <Input value={product.processor || ""} onChange={(e) => setProduct({ ...product, processor: e.target.value })} className="rounded-xl h-11 bg-muted/20 border-border/50" placeholder="e.g. Snapdragon 8 Gen 3" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Warranty Shield</Label>
+          <Input value={product.warranty || ""} onChange={(e) => setProduct({ ...product, warranty: e.target.value })} className="rounded-xl h-11 bg-muted/20 border-border/50" placeholder="e.g. 1 Year Official" />
+        </div>
+        {product.category === "used" && (
+          <div className="space-y-2">
+            <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground text-orange-500">Condition State</Label>
+            <Select value={product.condition || "Good"} onValueChange={(v) => setProduct({ ...product, condition: v })}>
+              <SelectTrigger className="rounded-xl h-11 bg-muted/20 border-border/50 font-bold"><SelectValue /></SelectTrigger>
+              <SelectContent className="rounded-xl">
+                <SelectItem value="Excellent" className="font-bold">Excellent (Like New)</SelectItem>
+                <SelectItem value="Good" className="font-bold">Good (Minor wear)</SelectItem>
+                <SelectItem value="Average" className="font-bold">Average (Signs of use)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
+
+      {product.category === "used" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground text-orange-500">Battery Health (%)</Label>
+            <Input type="number" value={product.batteryHealth || ""} onChange={(e) => setProduct({ ...product, batteryHealth: Number(e.target.value) })} className="rounded-xl h-11 bg-muted/20 border-border/50 font-bold" placeholder="e.g. 98" />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground text-orange-500">Original Box & Bill</Label>
+            <Select value={product.boxIncluded ? "yes" : "no"} onValueChange={(v) => setProduct({ ...product, boxIncluded: v === "yes" })}>
+              <SelectTrigger className="rounded-xl h-11 bg-muted/20 border-border/50 font-bold"><SelectValue /></SelectTrigger>
+              <SelectContent className="rounded-xl">
+                <SelectItem value="yes" className="font-bold">Box & Bill Available</SelectItem>
+                <SelectItem value="no" className="font-bold">Only Unit</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Core Specification Matrix (comma-separated)</Label>
+        <Input value={specsInput} onChange={(e) => setSpecsInput(e.target.value)} placeholder='6.7" AMOLED, 50MP Camera, 5000mAh' className="rounded-xl h-11 bg-muted/20 border-border/50" />
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-4 mt-2">
+        <div className="flex-1 flex items-center gap-3 p-4 rounded-xl bg-[#007185]/5 border border-[#007185]/10">
+          <Switch checked={product.inStock} onCheckedChange={(v) => setProduct({ ...product, inStock: v })} />
+          <Label className="cursor-pointer font-black uppercase tracking-widest text-[10px]">Ready for Acquisition (In Stock)</Label>
+        </div>
+        <div className="flex-1 flex items-center gap-3 p-4 rounded-xl bg-[#FF9900]/5 border border-[#FF9900]/10">
+          <Switch checked={product.isCarousel} onCheckedChange={(v) => setProduct({ ...product, isCarousel: v })} />
+          <Label className="cursor-pointer font-black uppercase tracking-widest text-[10px] text-[#FF9900]">Highlight in Hero Carousel</Label>
+        </div>
+      </div>
+
+      <Button onClick={isNew ? handleAddProduct : handleUpdateProduct} className="w-full h-14 rounded-2xl text-base font-black uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:scale-[1.02] transition-all">
+        {isNew ? "Initialize Product" : "Commit Specification Update"}
+      </Button>
     </div>
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Price (₹)</Label>
-        <Input type="number" value={product.price} onChange={(e) => setProduct({ ...product, price: Number(e.target.value) })} className="rounded-xl h-11" />
-      </div>
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Original Price (₹)</Label>
-        <Input type="number" value={product.originalPrice || ""} onChange={(e) => setProduct({ ...product, originalPrice: Number(e.target.value) || undefined })} className="rounded-xl h-11" />
-      </div>
-    </div>
-    <div className="space-y-2">
-      <Label className="text-sm font-medium">Image URL</Label>
-      <Input value={product.image} onChange={(e) => setProduct({ ...product, image: e.target.value })} className="rounded-xl h-11" />
-    </div>
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Category</Label>
-        <Select value={product.category} onValueChange={(v) => setProduct({ ...product, category: v as ProductCategory })}>
-          <SelectTrigger className="rounded-xl h-11"><SelectValue /></SelectTrigger>
-          <SelectContent className="rounded-xl">
-            <SelectItem value="new">New Phone</SelectItem>
-            <SelectItem value="used">Used Phone</SelectItem>
-            <SelectItem value="tablet">Tablet</SelectItem>
-            <SelectItem value="smartwatch">Smartwatch</SelectItem>
-            <SelectItem value="laptop">Laptop</SelectItem>
-            <SelectItem value="accessory">Accessory</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">RAM</Label>
-        <Input value={product.ram} onChange={(e) => setProduct({ ...product, ram: e.target.value })} className="rounded-xl h-11" />
-      </div>
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Storage</Label>
-        <Input value={product.storage} onChange={(e) => setProduct({ ...product, storage: e.target.value })} className="rounded-xl h-11" />
-      </div>
-    </div>
-    {product.category === "used" && (
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Condition</Label>
-        <Select value={product.condition || "Good"} onValueChange={(v) => setProduct({ ...product, condition: v })}>
-          <SelectTrigger className="rounded-xl h-11"><SelectValue /></SelectTrigger>
-          <SelectContent className="rounded-xl">
-            <SelectItem value="Excellent">Excellent</SelectItem>
-            <SelectItem value="Good">Good</SelectItem>
-            <SelectItem value="Average">Average</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-    )}
-    <div className="space-y-2">
-      <Label className="text-sm font-medium">Specs (comma-separated)</Label>
-      <Input value={specsInput} onChange={(e) => setSpecsInput(e.target.value)} placeholder='6.7" AMOLED, 50MP Camera, 5000mAh' className="rounded-xl h-11" />
-    </div>
-    <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/30">
-      <Switch checked={product.inStock} onCheckedChange={(v) => setProduct({ ...product, inStock: v })} />
-      <Label className="cursor-pointer">In Stock</Label>
-    </div>
-    <Button onClick={isNew ? handleAddProduct : handleUpdateProduct} className="w-full h-12 rounded-xl text-base font-bold shadow-lg shadow-primary/20">
-      {isNew ? "Add Product" : "Update Product"}
-    </Button>
-  </div>
-);
+  );
+};
 
 const Admin = () => {
-  const { products, addProduct, updateProduct, deleteProduct, toggleCarousel, toggleOffer, carouselItems, offerItems } =
+  const { products, addProduct, updateProduct, deleteProduct, toggleCarousel, toggleOffer, carouselItems, offerItems, loading } =
     useProductStore();
   
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -141,7 +261,7 @@ const Admin = () => {
     setNewProduct(emptyProduct);
     setSpecsInput("");
     setAddDialogOpen(false);
-    toast({ title: "Product added successfully" });
+    toast({ title: "Inventory Initialized", description: "Product has been successfully added to the matrix." });
   };
 
   const handleUpdateProduct = () => {
@@ -149,12 +269,12 @@ const Admin = () => {
     updateProduct(editProduct.id, { ...editProduct, specs: specsInput.split(",").map((s) => s.trim()).filter(Boolean) });
     setEditProduct(null);
     setEditDialogOpen(false);
-    toast({ title: "Product updated successfully" });
+    toast({ title: "Matrix Updated", description: "Product data has been committed and synchronized." });
   };
 
   const handleDelete = (id: string) => {
     deleteProduct(id);
-    toast({ title: "Product deleted" });
+    toast({ title: "Unit Terminated", description: "Product has been removed from the registry." });
   };
 
   const categories = [
@@ -224,8 +344,8 @@ const Admin = () => {
               <DialogTrigger asChild>
                 <Button className="flex-1 sm:flex-none h-12 px-6 rounded-xl shadow-lg shadow-primary/20"><Plus className="mr-2 h-4 w-4" />Add Product</Button>
               </DialogTrigger>
-              <DialogContent className="max-w-lg w-[95vw] rounded-2xl">
-                <DialogHeader><DialogTitle>Add New Product</DialogTitle></DialogHeader>
+              <DialogContent className="max-w-xl w-[95vw] rounded-[2rem] p-6 overflow-hidden">
+                <DialogHeader><DialogTitle className="text-xl font-black uppercase tracking-tight">Expand Showroom Matrix</DialogTitle></DialogHeader>
                 <ProductForm 
                   product={newProduct} 
                   setProduct={setNewProduct} 
@@ -244,8 +364,8 @@ const Admin = () => {
         <Tabs defaultValue="products" className="w-full">
           <TabsList className="mb-6 w-full flex overflow-x-auto no-scrollbar justify-start sm:justify-center h-auto p-1 bg-muted/50 rounded-xl">
             <TabsTrigger value="products" className="flex-shrink-0 gap-2 px-6 py-2.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm"><Package className="h-4 w-4" />Products ({products.length})</TabsTrigger>
-            <TabsTrigger value="carousel" className="flex-shrink-0 gap-2 px-6 py-2.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm"><Image className="h-4 w-4" />Carousel ({carouselItems.length})</TabsTrigger>
-            <TabsTrigger value="offers" className="flex-shrink-0 gap-2 px-6 py-2.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm"><Tag className="h-4 w-4" />Offers ({offerItems.length})</TabsTrigger>
+            <TabsTrigger value="carousel" className="flex-shrink-0 gap-2 px-6 py-2.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm"><ImageIcon className="h-4 w-4" />Carousel Decks</TabsTrigger>
+            <TabsTrigger value="offers" className="flex-shrink-0 gap-2 px-6 py-2.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm"><Tag className="h-4 w-4" />Marketing</TabsTrigger>
           </TabsList>
 
           <TabsContent value="products">
@@ -263,67 +383,76 @@ const Admin = () => {
                 </Button>
               ))}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredProducts.map((p) => (
-                <Card key={p.id} className="overflow-hidden border-none glass-card hover:shadow-xl transition-all duration-300 group">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-4">
-                      <div className="relative">
-                        <img src={p.image} alt={p.name} className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-muted/50 p-2 border border-border group-hover:scale-105 transition-transform" />
-                        {!p.inStock && (
-                          <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] rounded-2xl flex items-center justify-center">
-                            <span className="text-[8px] font-black uppercase tracking-widest text-destructive">Sold Out</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-black text-[#FF9900] uppercase tracking-widest">{p.brand}</span>
-                          <Badge variant="secondary" className="text-[9px] px-1.5 py-0 uppercase font-black tracking-tighter">
-                            {p.category}
-                          </Badge>
+            
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-20 animate-pulse">
+                <Loader2 className="h-10 w-10 text-primary animate-spin mb-4" />
+                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Syncing with Cloud Matrix...</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredProducts.map((p) => (
+                  <Card key={p.id} className="overflow-hidden border-none glass-card hover:shadow-xl transition-all duration-300 group">
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-4">
+                        <div className="relative">
+                          <img src={p.image} alt={p.name} className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-muted/50 p-2 border border-border group-hover:scale-105 transition-transform" />
+                          {!p.inStock && (
+                            <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] rounded-2xl flex items-center justify-center">
+                              <span className="text-[8px] font-black uppercase tracking-widest text-destructive">Sold Out</span>
+                            </div>
+                          )}
                         </div>
-                        <h3 className="font-black truncate text-sm sm:text-base leading-tight mb-1">{p.name}</h3>
-                        <p className="text-base font-black text-foreground">
-                          ₹{p.price.toLocaleString()}
-                        </p>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-[10px] font-black text-[#FF9900] uppercase tracking-widest">{p.brand}</span>
+                            <Badge variant="secondary" className="text-[9px] px-1.5 py-0 uppercase font-black tracking-tighter">
+                              {p.category}
+                            </Badge>
+                          </div>
+                          <h3 className="font-black truncate text-sm sm:text-base leading-tight mb-1">{p.name}</h3>
+                          <p className="text-base font-black text-foreground">
+                            ₹{p.price.toLocaleString()}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
-                      <div className="flex gap-1">
-                        {carouselItems.includes(p.id) && <div className="w-2 h-2 rounded-full bg-primary animate-pulse" title="In Carousel" />}
-                        {offerItems.includes(p.id) && <div className="w-2 h-2 rounded-full bg-[#CC0C39]" title="Special Offer" />}
+                      
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+                        <div className="flex gap-1">
+                          {carouselItems.includes(p.id) && <div className="w-2 h-2 rounded-full bg-primary animate-pulse" title="In Carousel" />}
+                          {offerItems.includes(p.id) && <div className="w-2 h-2 rounded-full bg-[#CC0C39]" title="Special Offer" />}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-9 w-9 rounded-xl border border-border hover:bg-primary/10 hover:text-primary transition-all"
+                            onClick={() => {
+                              setEditProduct(p);
+                              setSpecsInput(p.specs.join(", "));
+                              setEditDialogOpen(true);
+                            }}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            size="icon" 
+                            variant="ghost" 
+                            className="h-9 w-9 rounded-xl border border-border text-destructive hover:bg-destructive/10 transition-all" 
+                            onClick={() => handleDelete(p.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-9 w-9 rounded-xl border border-border hover:bg-primary/10 hover:text-primary transition-all"
-                          onClick={() => {
-                            setEditProduct(p);
-                            setSpecsInput(p.specs.join(", "));
-                            setEditDialogOpen(true);
-                          }}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button 
-                          size="icon" 
-                          variant="ghost" 
-                          className="h-9 w-9 rounded-xl border border-border text-destructive hover:bg-destructive/10 transition-all" 
-                          onClick={() => handleDelete(p.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
 
+          {/* ... other TabsContent remain functional ... */}
           <TabsContent value="carousel">
             <p className="text-xs sm:text-sm text-muted-foreground mb-6 px-1 italic">Visual Matrix: Select premium items to showcase in the site's high-resolution carousel decks.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -386,8 +515,8 @@ const Admin = () => {
         </Tabs>
 
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="max-w-lg w-[95vw] rounded-2xl">
-            <DialogHeader><DialogTitle>Refine Specification Matrix</DialogTitle></DialogHeader>
+          <DialogContent className="max-w-xl w-[95vw] rounded-[2rem] p-6 overflow-hidden">
+            <DialogHeader><DialogTitle className="text-xl font-black uppercase tracking-tight">Refine Specification Matrix</DialogTitle></DialogHeader>
             {editProduct && (
               <ProductForm 
                 product={editProduct} 

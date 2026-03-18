@@ -20,6 +20,12 @@ export interface Product {
   rating?: number;
   reviewsCount?: number;
   description?: string;
+  warranty?: string;
+  color?: string;
+  processor?: string;
+  batteryHealth?: number;
+  boxIncluded?: boolean;
+  isCarousel?: boolean;
 }
 
 export interface Branch {
@@ -62,7 +68,7 @@ export const branches: Branch[] = [
   },
 ];
 
-export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "919014371183";
+export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "919848189881";
 
 export const products: Product[] = [
   // --- NEW PHONES ---

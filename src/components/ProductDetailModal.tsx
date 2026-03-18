@@ -19,7 +19,12 @@ import {
   Sparkles,
   Zap,
   X,
-  CreditCard
+  CreditCard,
+  Cpu,
+  Palette,
+  FileBadge2,
+  Box,
+  BatteryCharging
 } from "lucide-react";
 import { toast } from "sonner";
 import { Separator } from "./ui/separator";
@@ -104,6 +109,20 @@ const ProductDetailModal = ({ product, isOpen, onClose }: ProductDetailModalProp
                 <h2 className="text-2xl md:text-3xl font-black text-foreground leading-tight mt-2 uppercase tracking-tight">
                    {product.name} <span className="text-muted-foreground">Specs Intensive</span>
                 </h2>
+                                <div className="flex flex-wrap gap-4 mt-6">
+                    {product.processor && (
+                       <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-xl border border-border">
+                          <Cpu size={14} className="text-[#FF9900]" />
+                          <span className="text-[10px] font-black uppercase tracking-widest">{product.processor}</span>
+                       </div>
+                    )}
+                    {product.color && (
+                       <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-xl border border-border">
+                          <Palette size={14} className="text-[#00a8c6]" />
+                          <span className="text-[10px] font-black uppercase tracking-widest">{product.color}</span>
+                       </div>
+                    )}
+                 </div>
                 
                 <div className="flex items-center gap-3 mt-4">
                    <div className="flex text-[#FFA41C]">
@@ -140,9 +159,9 @@ const ProductDetailModal = ({ product, isOpen, onClose }: ProductDetailModalProp
              {/* Service Icon Row */}
              <div className="grid grid-cols-4 gap-3">
                 {[
-                  { icon: <Truck size={20} />, label: "Express Delivery" },
                   { icon: <RotateCcw size={20} />, label: "7 Day Swap" },
                   { icon: <ShieldCheck size={20} />, label: "1Y Warranty" },
+                  { icon: <Star size={20} />, label: "Authentic" },
                   { icon: <CheckCircle2 size={20} />, label: "Q-Certified" }
                 ].map((s, i) => (
                   <div key={i} className="flex flex-col items-center text-center gap-2 group cursor-pointer">
@@ -166,7 +185,37 @@ const ProductDetailModal = ({ product, isOpen, onClose }: ProductDetailModalProp
                       </li>
                    ))}
                 </ul>
-             </div>
+                 {product.category === "used" && (
+                   <div className="mt-8 space-y-4">
+                      <h4 className="font-black text-xs uppercase tracking-widest text-orange-500 flex items-center gap-2">
+                         <FileBadge2 size={14} /> Certified Quality Report
+                      </h4>
+                      <div className="grid grid-cols-2 gap-3">
+                         <div className="p-4 rounded-2xl bg-orange-500/5 border border-orange-500/10 flex flex-col gap-1">
+                            <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Battery Health</span>
+                            <div className="flex items-center gap-2">
+                               <BatteryCharging size={16} className="text-orange-500" />
+                               <span className="text-sm font-black text-foreground">{product.batteryHealth || 95}%</span>
+                            </div>
+                         </div>
+                         <div className="p-4 rounded-2xl bg-orange-500/5 border border-orange-500/10 flex flex-col gap-1">
+                            <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Original Kit</span>
+                            <div className="flex items-center gap-2">
+                               <Box size={16} className="text-orange-500" />
+                               <span className="text-sm font-black text-foreground">{product.boxIncluded ? "Box & Bill" : "Solo Unit"}</span>
+                            </div>
+                         </div>
+                      </div>
+                   </div>
+                 )}
+                {product.description && (
+                  <div className="mt-6 p-4 rounded-2xl bg-muted/50 border border-border">
+                    <p className="text-xs font-bold text-muted-foreground leading-relaxed italic">
+                      "{product.description}"
+                    </p>
+                  </div>
+                )}
+              </div>
           </div>
 
           {/* Right: Premium Buy Box */}
@@ -182,10 +231,15 @@ const ProductDetailModal = ({ product, isOpen, onClose }: ProductDetailModalProp
                       <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                       Immediate Stock
                    </div>
-                   <p className="text-sm font-bold text-muted-foreground uppercase tracking-tighter">
-                      Dispatched from <span className="text-foreground">Mayuri Hub</span>
-                   </p>
-                </div>
+                    <p className="text-sm font-bold text-muted-foreground uppercase tracking-tighter">
+                       Available for <span className="text-foreground">In-Store Pickup</span>
+                    </p>
+                    {product.warranty && (
+                      <div className="mt-2 flex items-center gap-2 text-[10px] font-black uppercase text-[#FF9900]">
+                         <ShieldCheck size={12} /> {product.warranty} Warranty
+                      </div>
+                    )}
+                 </div>
 
                 <div className="space-y-3 pt-6">
                    <button 
@@ -196,7 +250,7 @@ const ProductDetailModal = ({ product, isOpen, onClose }: ProductDetailModalProp
                    </button>
                    <button 
                      className="amazon-button-secondary-glass w-full h-14 rounded-2xl text-base flex items-center justify-center gap-2"
-                     onClick={() => window.location.href='tel:9014371183'}
+                     onClick={() => window.location.href=`tel:${WHATSAPP_NUMBER.slice(-10)}`}
                    >
                       <Phone size={20} /> Direct Call Store
                    </button>

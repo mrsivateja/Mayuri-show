@@ -160,7 +160,7 @@ const Products = () => {
          {/* Main Content (Product List) */}
          <div className="flex-1">
             {filteredProducts.length > 0 ? (
-               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6">
                   {filteredProducts.map((p) => (
                     <ProductCard 
                       key={p.id} 

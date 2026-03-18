@@ -96,7 +96,8 @@ export const ProductStoreProvider = ({ children }: { children: ReactNode }) => {
 
   const updateProduct = async (id: string, updates: Partial<Product>) => {
     try {
-      await updateDoc(doc(db, "products", id), updates);
+      const { id: _, ...dataWithoutId } = updates as any;
+      await updateDoc(doc(db, "products", id), dataWithoutId);
     } catch (error) {
       console.error("Error updating product:", error);
       toast.error("Cloud Matrix Update Failed");
@@ -115,14 +116,13 @@ export const ProductStoreProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const carouselItems = products.filter(p => !p.inStock === false).map(p => p.id); // Placeholder logic or add isCarousel field to DB
+  const carouselItems = products.filter(p => p.isCarousel).map(p => p.id);
   const offerItems = products.filter(p => p.isOffer).map(p => p.id);
 
   const toggleCarousel = (id: string) => {
-    // In a real cloud setup, we'd add an 'isCarousel' flag to the product document
     const product = products.find(p => p.id === id);
     if (product) {
-      updateProduct(id, { isOffer: product.isOffer }); // Example update to trigger sync
+      updateProduct(id, { isCarousel: !product.isCarousel });
     }
   };
 

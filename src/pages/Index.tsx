@@ -13,6 +13,7 @@ import {
   CarouselPrevious,
   CarouselNext,
 } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 import { Star, ChevronRight, Zap, Shield, Smartphone, History, Eye } from "lucide-react";
 
 const Index = () => {
@@ -22,9 +23,9 @@ const Index = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const carouselProducts = products.filter((p) => carouselItems.includes(p.id));
-  const newPhones = carouselProducts.filter((p) => p.category === "new");
-  const usedPhones = carouselProducts.filter((p) => p.category === "used");
-  const accessories = carouselProducts.filter((p) => p.category === "accessory");
+  const newPhones = products.filter((p) => p.category === "new");
+  const usedPhones = products.filter((p) => p.category === "used");
+  const accessories = products.filter((p) => p.category === "accessory");
   const offers = products.filter((p) => offerItems.includes(p.id));
   
   const viewedProducts = recentlyViewed
@@ -35,22 +36,73 @@ const Index = () => {
     <div className="min-h-screen pb-20 bg-background">
       {/* Amazon Hero Carousel with Glass Overlay */}
       <section className="relative overflow-hidden">
-        <Carousel opts={{ align: "start", loop: true }} className="w-full">
-           <CarouselContent>
-              {[1, 2, 3].map((i) => (
-                <CarouselItem key={i}>
-                   <div className="relative h-[400px] md:h-[650px] w-full overflow-hidden">
+        <Carousel opts={{ align: "center", loop: true }} plugins={[Autoplay({ delay: 4000 })]} className="w-full">
+           <CarouselContent className="-ml-0">
+              {carouselProducts.length > 0 ? (
+                carouselProducts.map((product) => (
+                  <CarouselItem key={product.id} className="pl-0">
+                     <div className="relative h-[300px] md:h-[500px] w-full overflow-hidden flex items-center justify-center bg-muted/20 cursor-pointer" onClick={() => setSelectedProduct(product)}>
+                        <img src={product.image} alt={product.name} className="w-[80%] md:w-[60%] h-[80%] object-contain" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10 pointer-events-none" />
+                        {theme === 'dark' && <div className="absolute inset-0 bg-black/30 z-0 pointer-events-none" />}
+                        <div className="absolute bottom-10 md:bottom-16 w-full flex flex-col items-center justify-center text-center z-20 px-4">
+                          <span className="bg-[#FF9900] text-white text-[10px] md:text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest mb-3 shadow-[0_0_15px_rgba(255,153,0,0.5)]">Featured Deal</span>
+                          <h3 className="text-2xl md:text-5xl font-black text-foreground drop-shadow-2xl">{product.name}</h3>
+                        </div>
+                     </div>
+                  </CarouselItem>
+                ))
+              ) : (
+                <CarouselItem className="pl-0">
+                   <div className="relative h-[300px] md:h-[500px] w-full overflow-hidden">
                       <img src={heroBg} alt="Premium Mobiles" className="w-full h-full object-cover scale-105" />
-                      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background z-10" />
-                      {theme === 'dark' && <div className="absolute inset-0 bg-black/30 z-0" />}
+                      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10 pointer-events-none" />
+                      {theme === 'dark' && <div className="absolute inset-0 bg-black/30 z-0 pointer-events-none" />}
                    </div>
                 </CarouselItem>
-              ))}
+              )}
            </CarouselContent>
         </Carousel>
 
+        {/* Special Offers Section - Moved here to be "on top" of other content, but below hero */}
+        <div className="relative z-30 section-padding mb-8">
+           <div className="glass-card-amazon p-6 md:p-10 rounded-[2.5rem] border-border shadow-2xl backdrop-blur-xl bg-background/80 md:bg-background/60">
+              <div className="flex items-center justify-between mb-8">
+                 <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-[#CC0C39] flex items-center justify-center shadow-lg shadow-[#CC0C39]/30">
+                       <Zap size={22} className="text-white" fill="currentColor" />
+                    </div>
+                    <h2 className="text-xl md:text-2xl font-black text-foreground uppercase tracking-tight">{t("specialOffers")}</h2>
+                 </div>
+                 <Link to="/products" className="link-amazon-glass text-xs font-black uppercase tracking-widest underline underline-offset-8 decoration-[#FF9900]/30">{t("viewAll")}</Link>
+              </div>
+              <div className="relative">
+                <Carousel opts={{ align: "start", loop: true }} plugins={[Autoplay({ delay: 3000 })]} className="w-full">
+                  <CarouselContent className="-ml-2 md:-ml-4">
+                    {offers.map((p) => (
+                      <CarouselItem key={p.id} className="pl-6 basis-[70%] sm:basis-1/3 md:basis-1/4 lg:basis-1/6">
+                         <div className="flex flex-col cursor-pointer group" onClick={() => setSelectedProduct(p)}>
+                            <div className="aspect-square bg-muted/50 dark:bg-white/5 rounded-[2rem] p-6 flex items-center justify-center mb-4 border border-border group-hover:bg-[#FF9900]/5 transition-all relative overflow-hidden shadow-sm">
+                               <img src={p.image} alt={p.name} className="max-h-full object-contain group-hover:scale-110 transition-transform duration-700" />
+                            </div>
+                            <div className="flex items-center gap-2 mb-1">
+                               <span className="bg-[#CC0C39] text-white text-[9px] font-black px-2 py-0.5 rounded-lg shadow-md">Limited</span>
+                            </div>
+                            <p className="text-sm font-black text-foreground uppercase truncate tracking-tight">{p.name}</p>
+                            <p className="text-xs font-bold text-[#FF9900]">₹{p.price.toLocaleString()}</p>
+                          </div>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <CarouselPrevious className="hidden md:flex -left-4 bg-background border-border text-foreground hover:bg-[#FF9900] hover:text-white" />
+                  <CarouselNext className="hidden md:flex -right-4 bg-background border-border text-foreground hover:bg-[#FF9900] hover:text-white" />
+                </Carousel>
+              </div>
+           </div>
+        </div>
+
         {/* Floating Category Grid - Glass Style */}
-        <div className="relative z-20 mt-[-100px] md:mt-[-350px] section-padding grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="relative z-20 section-padding grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
            {/* Card 1: New Arrivals */}
            <div className="glass-card-amazon p-6 rounded-[2rem] flex flex-col hover:bg-muted/5 transition-all">
               <h2 className="text-xl font-black mb-4 text-foreground uppercase tracking-tight">{t("newSmartphones")}</h2>
@@ -135,43 +187,6 @@ const Index = () => {
               </div>
            </div>
         </div>
-      </section>
-
-      {/* Horizontal Scrollers - Special Offers */}
-      <section className="section-padding mt-12 md:mt-24">
-         <div className="glass-card-amazon p-6 md:p-10 rounded-[2.5rem] border-border shadow-xl">
-            <div className="flex items-center justify-between mb-8">
-               <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#CC0C39] flex items-center justify-center shadow-lg shadow-[#CC0C39]/30">
-                     <Zap size={22} className="text-white" fill="currentColor" />
-                  </div>
-                  <h2 className="text-xl md:text-2xl font-black text-foreground uppercase tracking-tight">{t("specialOffers")}</h2>
-               </div>
-               <Link to="/products" className="link-amazon-glass text-xs font-black uppercase tracking-widest underline underline-offset-8 decoration-[#FF9900]/30">{t("viewAll")}</Link>
-            </div>
-            <div className="relative">
-              <Carousel opts={{ align: "start", loop: false }} className="w-full">
-                <CarouselContent className="-ml-2 md:-ml-4">
-                  {offers.map((p) => (
-                    <CarouselItem key={p.id} className="pl-6 basis-[70%] sm:basis-1/3 md:basis-1/4 lg:basis-1/6">
-                       <div className="flex flex-col cursor-pointer group" onClick={() => setSelectedProduct(p)}>
-                          <div className="aspect-square bg-muted/50 dark:bg-white/5 rounded-[2rem] p-6 flex items-center justify-center mb-4 border border-border group-hover:bg-[#FF9900]/5 transition-all relative overflow-hidden shadow-inner">
-                             <img src={p.image} alt={p.name} className="max-h-full object-contain group-hover:scale-110 transition-transform duration-700" />
-                          </div>
-                          <div className="flex items-center gap-2 mb-1">
-                             <span className="bg-[#CC0C39] text-white text-[9px] font-black px-2 py-0.5 rounded-lg shadow-md">Limited</span>
-                          </div>
-                          <p className="text-sm font-black text-foreground uppercase truncate tracking-tight">{p.name}</p>
-                          <p className="text-xs font-bold text-[#FF9900]">₹{p.price.toLocaleString()}</p>
-                        </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious className="hidden md:flex -left-4 bg-background border-border text-foreground hover:bg-[#FF9900] hover:text-white" />
-                <CarouselNext className="hidden md:flex -right-4 bg-background border-border text-foreground hover:bg-[#FF9900] hover:text-white" />
-              </Carousel>
-            </div>
-         </div>
       </section>
 
       {/* RECENTLY VIEWED - Functional Addition */}
